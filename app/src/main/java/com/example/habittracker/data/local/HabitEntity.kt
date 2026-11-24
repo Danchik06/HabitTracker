@@ -23,5 +23,11 @@ data class HabitEntity(
     val createdAt: Long,
 
     @ColumnInfo(name = "is_completed")
-    val isCompleted: Boolean = false
+    val isCompleted: Boolean = false,
+
+    @ColumnInfo(name = "reminder_enabled", defaultValue = "0")
+    val reminderEnabled: Boolean = false,
+
+    @ColumnInfo(name = "reminder_time", defaultValue = "'09:00'")
+    val reminderTime: String = "09:00"
 )

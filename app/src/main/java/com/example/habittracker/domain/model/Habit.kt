@@ -6,5 +6,7 @@ data class Habit(
     val description: String,
     val targetDays: List<String>,
     val createdAt: Long,
-    val isCompleted: Boolean = false
+    val isCompleted: Boolean = false,
+    val reminderEnabled: Boolean = false,
+    val reminderTime: String = "09:00"
 )
