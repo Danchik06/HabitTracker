@@ -1,0 +1,133 @@
+package com.example.habittracker.domain.usecase
+
+import com.example.habittracker.domain.model.Habit
+import com.example.habittracker.domain.model.HabitLog
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+class CalculateAnalyticsUseCaseTest {
+
+    private val useCase = CalculateAnalyticsUseCase()
+
+    @Test
+    fun `calculates weekly completion rate`() {
+        val habit = createHabit(
+            targetDays = listOf(
+                "Дүйсенбі",
+                "Сейсенбі",
+                "Сәрсенбі"
+            )
+        )
+
+        val logs = listOf(
+            createLog(habit.id, "2026-11-16"),
+            createLog(habit.id, "2026-11-17")
+        )
+
+        val result = useCase(
+            habits = listOf(habit),
+            logs = logs,
+            today = "2026-11-18"
+        )
+
+        assertEquals(2, result.completedThisWeek)
+        assertEquals(3, result.plannedThisWeek)
+        assertEquals(66, result.completionRate)
+    }
+
+    @Test
+    fun `current streak resets when a scheduled day is missed`() {
+        val habit = createHabit(
+            targetDays = listOf(
+                "Дүйсенбі",
+                "Сейсенбі",
+                "Сәрсенбі"
+            )
+        )
+
+        val logs = listOf(
+            createLog(habit.id, "2026-11-16"),
+            createLog(habit.id, "2026-11-17")
+        )
+
+        val result = useCase(
+            habits = listOf(habit),
+            logs = logs,
+            today = "2026-11-18"
+        )
+
+        assertEquals(0, result.currentStreak)
+        assertEquals(2, result.bestStreak)
+    }
+
+    @Test
+    fun `streak ignores days that are not scheduled`() {
+        val habit = createHabit(
+            targetDays = listOf(
+                "Дүйсенбі",
+                "Сәрсенбі",
+                "Жұма"
+            )
+        )
+
+        val logs = listOf(
+            createLog(habit.id, "2026-11-16"),
+            createLog(habit.id, "2026-11-18"),
+            createLog(habit.id, "2026-11-20")
+        )
+
+        val result = useCase(
+            habits = listOf(habit),
+            logs = logs,
+            today = "2026-11-20"
+        )
+
+        assertEquals(3, result.currentStreak)
+        assertEquals(3, result.bestStreak)
+    }
+
+    @Test
+    fun `returns zero statistics when there are no habits`() {
+        val result = useCase(
+            habits = emptyList(),
+            logs = emptyList(),
+            today = "2026-11-18"
+        )
+
+        assertEquals(0, result.currentStreak)
+        assertEquals(0, result.bestStreak)
+        assertEquals(0, result.completionRate)
+        assertEquals(0, result.completedThisWeek)
+        assertEquals(0, result.plannedThisWeek)
+        assertEquals(7, result.weeklyStats.size)
+    }
+
+    private fun createHabit(
+        targetDays: List<String>
+    ) = Habit(
+        id = 1L,
+        title = "Test habit",
+        description = "",
+        targetDays = targetDays,
+        createdAt = timestamp("2026-11-16")
+    )
+
+    private fun createLog(
+        habitId: Long,
+        date: String
+    ) = HabitLog(
+        habitId = habitId,
+        date = date,
+        completedCount = 1,
+        isCompleted = true
+    )
+
+    private fun timestamp(date: String): Long {
+        return SimpleDateFormat(
+            "yyyy-MM-dd",
+            Locale.US
+        ).parse(date)!!.time
+    }
+}

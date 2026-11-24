@@ -3,6 +3,7 @@ package com.example.habittracker.di
 import com.example.habittracker.domain.repository.HabitLogRepository
 import com.example.habittracker.domain.repository.HabitRepository
 import com.example.habittracker.domain.usecase.AddHabitUseCase
+import com.example.habittracker.domain.usecase.CalculateAnalyticsUseCase
 import com.example.habittracker.domain.usecase.CompleteHabitUseCase
 import com.example.habittracker.domain.usecase.DeleteHabitUseCase
 import com.example.habittracker.domain.usecase.GetAllHabitsUseCase
@@ -46,4 +47,8 @@ object UseCaseModule {
     fun provideGetHabitHistoryUseCase(
         repository: HabitLogRepository
     ) = GetHabitHistoryUseCase(repository)
+
+    @Provides
+    fun provideCalculateAnalyticsUseCase() =
+        CalculateAnalyticsUseCase()
 }

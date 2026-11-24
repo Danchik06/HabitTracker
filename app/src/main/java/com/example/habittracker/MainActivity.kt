@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.habittracker.presentation.state.HabitUiEvent
 import com.example.habittracker.presentation.navigation.HabitNavHost
 import com.example.habittracker.presentation.ui.theme.HabitTrackerTheme
+import com.example.habittracker.presentation.viewmodel.AnalyticsViewModel
 import com.example.habittracker.presentation.viewmodel.HabitViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -19,6 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val viewModel: HabitViewModel by viewModels()
+    private val analyticsViewModel: AnalyticsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,6 +28,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             HabitTrackerTheme {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val analyticsUiState by analyticsViewModel.uiState
+                    .collectAsStateWithLifecycle()
 
                 val snackbarHostState = remember {
                     SnackbarHostState()
@@ -46,6 +50,7 @@ class MainActivity : ComponentActivity() {
                 HabitNavHost(
                     viewModel = viewModel,
                     uiState = uiState,
+                    analyticsUiState = analyticsUiState,
                     snackbarHostState = snackbarHostState
                 )
             }

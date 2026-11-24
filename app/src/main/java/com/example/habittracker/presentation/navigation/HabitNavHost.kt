@@ -15,7 +15,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.habittracker.presentation.state.AnalyticsUiState
 import com.example.habittracker.presentation.state.HabitUiState
+import com.example.habittracker.presentation.ui.analytics.AnalyticsScreen
 import com.example.habittracker.presentation.ui.habit.AddEditHabitScreen
 import com.example.habittracker.presentation.ui.home.HomeScreen
 import com.example.habittracker.presentation.viewmodel.HabitViewModel
@@ -24,6 +26,7 @@ private object HabitRoutes {
     const val HOME = "home"
     const val ADD_HABIT = "habit/add"
     const val EDIT_HABIT = "habit/edit/{habitId}"
+    const val ANALYTICS = "analytics"
 
     fun editHabit(habitId: Long) = "habit/edit/$habitId"
 }
@@ -32,6 +35,7 @@ private object HabitRoutes {
 fun HabitNavHost(
     viewModel: HabitViewModel,
     uiState: HabitUiState,
+    analyticsUiState: AnalyticsUiState,
     snackbarHostState: SnackbarHostState
 ) {
     val navController = rememberNavController()
@@ -53,6 +57,9 @@ fun HabitNavHost(
                     navController.navigate(
                         HabitRoutes.editHabit(habit.id)
                     )
+                },
+                onOpenAnalytics = {
+                    navController.navigate(HabitRoutes.ANALYTICS)
                 }
             )
         }
@@ -136,6 +143,15 @@ fun HabitNavHost(
                     }
                 }
             }
+        }
+
+        composable(HabitRoutes.ANALYTICS) {
+            AnalyticsScreen(
+                uiState = analyticsUiState,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

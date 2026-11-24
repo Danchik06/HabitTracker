@@ -12,12 +12,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +32,7 @@ import com.example.habittracker.domain.model.Habit
 import com.example.habittracker.presentation.state.HabitUiState
 import com.example.habittracker.presentation.ui.components.HabitCard
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     uiState: HabitUiState,
@@ -37,13 +40,26 @@ fun HomeScreen(
     onCompleteHabit: (Long) -> Unit,
     onDeleteHabit: (Habit) -> Unit,
     onAddHabit: () -> Unit,
-    onEditHabit: (Habit) -> Unit
+    onEditHabit: (Habit) -> Unit,
+    onOpenAnalytics: () -> Unit
 ) {
     var habitToDelete by remember {
         mutableStateOf<Habit?>(null)
     }
 
     Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("Менің әдеттерім")
+                },
+                actions = {
+                    TextButton(onClick = onOpenAnalytics) {
+                        Text("Статистика")
+                    }
+                }
+            )
+        },
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
         },
@@ -65,12 +81,6 @@ fun HomeScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
-            Text(
-                text = "Менің әдеттерім",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(vertical = 20.dp)
-            )
-
             when {
                 uiState.isLoading -> {
                     Box(
@@ -100,7 +110,10 @@ fun HomeScreen(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(bottom = 88.dp),
+                        contentPadding = PaddingValues(
+                            top = 12.dp,
+                            bottom = 88.dp
+                        ),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(
