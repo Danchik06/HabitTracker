@@ -205,6 +205,99 @@ class CalculateAnalyticsUseCaseTest {
         assertEquals(1, missedDay?.planned)
     }
 
+    @Test
+    fun `calculates statistics separately for each habit`() {
+        val firstHabit = createHabit(
+            targetDays = listOf(
+                "Дүйсенбі",
+                "Сәрсенбі",
+                "Жұма"
+            )
+        )
+
+        val secondHabit = createHabit(
+            targetDays = listOf(
+                "Сейсенбі",
+                "Бейсенбі"
+            )
+        ).copy(
+            id = 2L,
+            title = "Second habit",
+            createdAt = timestamp("2026-11-17")
+        )
+
+        val logs = listOf(
+            createLog(firstHabit.id, "2026-11-16"),
+            createLog(firstHabit.id, "2026-11-18"),
+            createLog(secondHabit.id, "2026-11-17"),
+            createLog(secondHabit.id, "2026-11-19")
+        )
+
+        val result = useCase(
+            habits = listOf(firstHabit, secondHabit),
+            logs = logs,
+            today = "2026-11-20"
+        )
+
+        assertEquals(2, result.habitStats.size)
+
+        val firstStats = result.habitStats[0]
+        assertEquals(firstHabit.id, firstStats.habitId)
+        assertEquals(2, firstStats.completedCount)
+        assertEquals(3, firstStats.plannedCount)
+        assertEquals(66, firstStats.completionRate)
+        assertEquals(0, firstStats.currentStreak)
+        assertEquals(2, firstStats.bestStreak)
+
+        val secondStats = result.habitStats[1]
+        assertEquals(secondHabit.id, secondStats.habitId)
+        assertEquals(2, secondStats.completedCount)
+        assertEquals(2, secondStats.plannedCount)
+        assertEquals(100, secondStats.completionRate)
+        assertEquals(2, secondStats.currentStreak)
+        assertEquals(2, secondStats.bestStreak)
+    }
+
+    @Test
+    fun `habit statistics exclude unscheduled days`() {
+        val habit = createHabit(
+            targetDays = listOf(
+                "Дүйсенбі",
+                "Сәрсенбі",
+                "Жұма"
+            )
+        )
+
+        val logs = listOf(
+            createLog(habit.id, "2026-11-16"),
+            createLog(habit.id, "2026-11-17"),
+            createLog(habit.id, "2026-11-18")
+        )
+
+        val result = useCase(
+            habits = listOf(habit),
+            logs = logs,
+            today = "2026-11-18"
+        )
+
+        val stats = result.habitStats.single()
+
+        assertEquals(2, stats.plannedCount)
+        assertEquals(2, stats.completedCount)
+        assertEquals(100, stats.completionRate)
+    }
+
+    @Test
+    fun `returns empty habit statistics when there are no habits`() {
+        val result = useCase(
+            habits = emptyList(),
+            logs = emptyList(),
+            today = "2026-11-18"
+        )
+
+        assertEquals(true, result.habitStats.isEmpty())
+    }
+
     private fun createHabit(
         targetDays: List<String>
     ) = Habit(

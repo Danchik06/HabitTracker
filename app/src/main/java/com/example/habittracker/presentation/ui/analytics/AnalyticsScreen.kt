@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.habittracker.domain.model.HabitAnalytics
 import com.example.habittracker.domain.model.CalendarDayAnalytics
 import com.example.habittracker.domain.model.DailyAnalytics
 import com.example.habittracker.presentation.state.AnalyticsUiState
@@ -253,6 +254,10 @@ fun AnalyticsScreen(
                             }
                         }
                     }
+
+                    HabitStatisticsSection(
+                        stats = summary.habitStats
+                    )
 
                     Text(
                         text = "Streak көрсеткіштері әр әдеттің жеке тарихы бойынша есептеледі. " +
@@ -506,6 +511,87 @@ private fun CalendarDayCell(
                 fontSize = 8.sp,
                 color = contentColor
             )
+        }
+    }
+}
+
+@Composable
+private fun HabitStatisticsSection(
+    stats: List<HabitAnalytics>
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "Әдеттер бойынша статистика",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        if (stats.isEmpty()) {
+            Text(
+                text = "Әзірге әдеттер жоқ",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        stats.forEach { habit ->
+            HabitStatisticsCard(habit = habit)
+        }
+    }
+}
+
+@Composable
+private fun HabitStatisticsCard(
+    habit: HabitAnalytics
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = habit.habitTitle,
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Text(
+                text = "${habit.completionRate}%",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            LinearProgressIndicator(
+                progress = habit.completionRate / 100f,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Text(
+                text = "${habit.completedCount} / ${habit.plannedCount} " +
+                        "жоспарланған күн орындалды",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                MetricCard(
+                    title = "Current Streak",
+                    value = "${habit.currentStreak}",
+                    description = "Қазіргі серия",
+                    modifier = Modifier.weight(1f)
+                )
+
+                MetricCard(
+                    title = "Best Streak",
+                    value = "${habit.bestStreak}",
+                    description = "Үздік серия",
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }

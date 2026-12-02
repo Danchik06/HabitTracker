@@ -24,5 +24,6 @@ data class AnalyticsSummary(
     val monthlyCompletionRate: Int = 0,
     val monthlyStats: List<DailyAnalytics> = emptyList(),
     val monthLabel: String = "",
-    val calendarDays: List<CalendarDayAnalytics?> = emptyList()
+    val calendarDays: List<CalendarDayAnalytics?> = emptyList(),
+    val habitStats: List<HabitAnalytics> = emptyList()
 )

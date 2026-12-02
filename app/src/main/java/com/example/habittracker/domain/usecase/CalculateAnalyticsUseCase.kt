@@ -99,6 +99,14 @@ class CalculateAnalyticsUseCase {
 
         val completedLogs = completedLogs(logs)
 
+        val habitStatistics = habits.map { habit ->
+            calculateHabitStatistics(
+                habit = habit,
+                completedDates = completedLogs[habit.id].orEmpty(),
+                today = todayCalendar
+            )
+        }
+
         val streaks = habits.map { habit ->
             calculateStreaks(
                 habit = habit,
@@ -119,7 +127,8 @@ class CalculateAnalyticsUseCase {
             monthlyCompletionRate = monthlyCompletionRate,
             monthlyStats = monthlyStats,
             monthLabel = monthLabel(todayCalendar),
-            calendarDays = calendarDays
+            calendarDays = calendarDays,
+            habitStats = habitStatistics
         )
     }
 
@@ -184,6 +193,65 @@ class CalculateAnalyticsUseCase {
         }
 
         return result
+    }
+
+    private fun calculateHabitStatistics(
+        habit: Habit,
+        completedDates: Set<String>,
+        today: Calendar
+    ): com.example.habittracker.domain.model.HabitAnalytics {
+        val createdAt = Calendar.getInstance().apply {
+            timeInMillis = habit.createdAt
+            normalize()
+        }
+
+        if (createdAt.after(today)) {
+            return com.example.habittracker.domain.model.HabitAnalytics(
+                habitId = habit.id,
+                habitTitle = habit.title,
+                completedCount = 0,
+                plannedCount = 0,
+                completionRate = 0,
+                currentStreak = 0,
+                bestStreak = 0
+            )
+        }
+
+        var plannedCount = 0
+        var completedCount = 0
+
+        val cursor = createdAt.clone() as Calendar
+
+        while (!cursor.after(today)) {
+            if (isScheduled(habit, cursor, createdAt)) {
+                plannedCount++
+
+                if (dateKey(cursor) in completedDates) {
+                    completedCount++
+                }
+            }
+
+            cursor.add(Calendar.DAY_OF_MONTH, 1)
+        }
+
+        val (currentStreak, bestStreak) = calculateStreaks(
+            habit = habit,
+            completedDates = completedDates,
+            today = today
+        )
+
+        return com.example.habittracker.domain.model.HabitAnalytics(
+            habitId = habit.id,
+            habitTitle = habit.title,
+            completedCount = completedCount,
+            plannedCount = plannedCount,
+            completionRate = percentage(
+                completedCount,
+                plannedCount
+            ),
+            currentStreak = currentStreak,
+            bestStreak = bestStreak
+        )
     }
 
     private fun calculateStreaks(
