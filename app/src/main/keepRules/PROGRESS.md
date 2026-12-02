@@ -125,33 +125,33 @@
 
 ### Analytics Dashboard топтамасы
 
-- [ ] `AnalyticsSummary` Domain Model
-- [ ] `CalculateAnalyticsUseCase`
-- [ ] `AnalyticsUiState`
-- [ ] `AnalyticsViewModel`
-- [ ] `AnalyticsScreen`
-- [ ] Current Streak
-- [ ] Best Streak
-- [ ] Completion Rate
-- [ ] Weekly Statistics
-- [ ] Home Screen-нен Analytics Screen-ге өту
-- [ ] Analytics есептеу Unit Tests
-- [ ] Gradle Build
-- [ ] Analytics функционалын қолмен тексеру
+- [x] `AnalyticsSummary` Domain Model
+- [x] `CalculateAnalyticsUseCase`
+- [x] `AnalyticsUiState`
+- [x] `AnalyticsViewModel`
+- [x] `AnalyticsScreen`
+- [x] Current Streak
+- [x] Best Streak
+- [x] Completion Rate
+- [x] Weekly Statistics
+- [x] Home Screen-нен Analytics Screen-ге өту
+- [x] Analytics есептеу Unit Tests
+- [x] Gradle Build
+- [x] Analytics функционалын қолмен тексеру
 
 **Нәтиже:** негізгі интерфейс пен Analytics Dashboard дайын болғанда Phase 6 аяқталады.
 
 ## 8. Phase 7 — Notifications
 
-- [ ] WorkManager конфигурациясы
-- [ ] `ReminderWorker`
-- [ ] Notification Channel
-- [ ] Android 13+ Notification Permission
-- [ ] Reminder Scheduling
-- [ ] Notification Actions
-- [ ] Reminder Cancellation
-- [ ] Қажет болса AlarmManager қажеттілігін бағалау
-- [ ] Notification Tests
+- [x] WorkManager конфигурациясы
+- [x] `ReminderWorker`
+- [x] Notification Channel
+- [x] Android 13+ Notification Permission
+- [x] Reminder Scheduling
+- [x] Notification Actions
+- [x] Reminder Cancellation
+- [x] Қажет болса AlarmManager қажеттілігін бағалау
+- [x] Notification Tests
 
 **Нәтиже:** әдеттерге арналған еске салғыштар жұмыс істейді.
 
