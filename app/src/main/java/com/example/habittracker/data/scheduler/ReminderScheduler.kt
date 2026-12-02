@@ -7,8 +7,12 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.habittracker.data.worker.HabitReminderWorker
 import java.util.concurrent.TimeUnit
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 
-class ReminderScheduler(context: Context) {
+class ReminderScheduler @Inject constructor(
+    @ApplicationContext context: Context
+) {
 
     private val appContext = context.applicationContext
 

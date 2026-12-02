@@ -6,7 +6,7 @@ import com.example.habittracker.domain.repository.HabitRepository
 class AddHabitUseCase(
     private val repository: HabitRepository
 ) {
-    suspend operator fun invoke(habit: Habit) {
-        repository.insertHabit(habit)
+    suspend operator fun invoke(habit: Habit): Long {
+        return repository.insertHabit(habit)
     }
 }

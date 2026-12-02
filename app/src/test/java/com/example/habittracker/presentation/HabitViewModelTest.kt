@@ -2,6 +2,8 @@ package com.example.habittracker.presentation
 
 import com.example.habittracker.domain.model.Habit
 import com.example.habittracker.domain.model.HabitLog
+import com.example.habittracker.data.scheduler.ReminderScheduler
+import io.mockk.mockk
 import com.example.habittracker.domain.repository.HabitLogRepository
 import com.example.habittracker.domain.repository.HabitRepository
 import com.example.habittracker.domain.usecase.AddHabitUseCase
@@ -36,6 +38,7 @@ class HabitViewModelTest {
 
     private val habitRepository = FakeHabitRepository()
     private val habitLogRepository = FakeHabitLogRepository()
+    private val reminderScheduler = mockk<ReminderScheduler>(relaxed = true)
 
     private fun createViewModel(): HabitViewModel {
         return HabitViewModel(
@@ -43,7 +46,8 @@ class HabitViewModelTest {
             addHabitUseCase = AddHabitUseCase(habitRepository),
             updateHabitUseCase = UpdateHabitUseCase(habitRepository),
             deleteHabitUseCase = DeleteHabitUseCase(habitRepository),
-            completeHabitUseCase = CompleteHabitUseCase(habitLogRepository)
+            completeHabitUseCase = CompleteHabitUseCase(habitLogRepository),
+            reminderScheduler = reminderScheduler
         )
     }
 
@@ -273,12 +277,20 @@ class HabitViewModelTest {
             return habitsFlow
         }
 
-        override suspend fun insertHabit(habit: Habit) {
+        override suspend fun insertHabit(habit: Habit): Long {
             if (shouldFailOnInsert) {
                 throw IllegalStateException("Insert failed")
             }
 
-            insertedHabits.add(habit)
+            val newId = if (habit.id != 0L) {
+                habit.id
+            } else {
+                (insertedHabits.maxOfOrNull { it.id } ?: 0L) + 1L
+            }
+
+            insertedHabits.add(habit.copy(id = newId))
+
+            return newId
         }
 
         override suspend fun updateHabit(habit: Habit) {

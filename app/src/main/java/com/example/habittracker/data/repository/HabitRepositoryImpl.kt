@@ -12,24 +12,20 @@ class HabitRepositoryImpl(
     private val habitDao: HabitDao
 ) : HabitRepository {
 
-    // 1. DAO-дан ағынды алып, Entity тізімін Domain тізіміне айналдырамыз
     override fun getAllHabits(): Flow<List<Habit>> {
         return habitDao.getAllHabits().map { entityList ->
-            entityList.map { entity -> entity.toDomain() }
+            entityList.map { it.toDomain() }
         }
     }
 
-    // 2. Жаңа әдетті қосу командасын DAO-ға жіберу (Domain -> Entity)
-    override suspend fun insertHabit(habit: Habit) {
-        habitDao.insertHabit(habit.toEntity())
+    override suspend fun insertHabit(habit: Habit): Long {
+        return habitDao.insertHabit(habit.toEntity())
     }
 
-    // 3. Әдетті өшіру командасы (Domain -> Entity)
     override suspend fun deleteHabit(habit: Habit) {
         habitDao.deleteHabit(habit.toEntity())
     }
 
-    // 4. Әдетті жаңарту командасы (Domain -> Entity)
     override suspend fun updateHabit(habit: Habit) {
         habitDao.updateHabit(habit.toEntity())
     }

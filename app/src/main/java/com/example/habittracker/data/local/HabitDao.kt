@@ -11,21 +11,15 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface HabitDao {
 
-    // 1. Барлық әдетті алу (жаңадан құрылғанынан бастап сұрыптау)
-    // Flow қолданылғандықтан, реактивті түрде деректер өзгерсе автоматты жаңарады
     @Query("SELECT * FROM habits ORDER BY created_at DESC")
     fun getAllHabits(): Flow<List<HabitEntity>>
 
-    // 2. Жаңа әдет қосу
-    // OnConflictStrategy.REPLACE — егер ID қайталанса, ескісін жаңасымен алмастырады
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertHabit(habit: HabitEntity)
+    suspend fun insertHabit(habit: HabitEntity): Long
 
-    // 3. Әдетті өшіру
     @Delete
     suspend fun deleteHabit(habit: HabitEntity)
 
-    // 4. Әдетті жаңарту
     @Update
     suspend fun updateHabit(habit: HabitEntity)
 }

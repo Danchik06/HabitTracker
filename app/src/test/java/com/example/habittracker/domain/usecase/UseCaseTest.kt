@@ -215,8 +215,16 @@ private class FakeHabitRepository(
         return habits
     }
 
-    override suspend fun insertHabit(habit: Habit) {
-        habits.value = habits.value + habit
+    override suspend fun insertHabit(habit: Habit): Long {
+        val newId = if (habit.id != 0L) {
+            habit.id
+        } else {
+            (habits.value.maxOfOrNull { it.id } ?: 0L) + 1L
+        }
+
+        habits.value += habit.copy(id = newId)
+
+        return newId
     }
 
     override suspend fun updateHabit(habit: Habit) {

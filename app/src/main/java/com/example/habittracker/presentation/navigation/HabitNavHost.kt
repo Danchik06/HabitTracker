@@ -69,12 +69,21 @@ fun HabitNavHost(
                 onBack = {
                     navController.popBackStack()
                 },
-                onSave = { title, description, targetDays ->
-                    viewModel.addHabit(
+                onSave = {
                         title,
                         description,
-                        targetDays
+                        targetDays,
+                        reminderEnabled,
+                        reminderTime ->
+
+                    viewModel.addHabit(
+                        title = title,
+                        description = description,
+                        targetDays = targetDays,
+                        reminderEnabled = reminderEnabled,
+                        reminderTime = reminderTime
                     )
+
                     navController.popBackStack()
                 }
             )
@@ -103,14 +112,23 @@ fun HabitNavHost(
                         onBack = {
                             navController.popBackStack()
                         },
-                        onSave = { title, description, targetDays ->
+                        onSave = {
+                                title,
+                                description,
+                                targetDays,
+                                reminderEnabled,
+                                reminderTime ->
+
                             viewModel.updateHabit(
                                 habit.copy(
                                     title = title,
                                     description = description,
-                                    targetDays = targetDays
+                                    targetDays = targetDays,
+                                    reminderEnabled = reminderEnabled,
+                                    reminderTime = reminderTime
                                 )
                             )
+
                             navController.popBackStack()
                         }
                     )
@@ -133,6 +151,7 @@ fun HabitNavHost(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text("Әдет табылмады")
+
                         Button(
                             onClick = {
                                 navController.popBackStack()

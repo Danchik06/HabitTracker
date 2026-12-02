@@ -1,8 +1,8 @@
-
 package com.example.habittracker.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.habittracker.data.scheduler.ReminderScheduler
 import com.example.habittracker.domain.model.Habit
 import com.example.habittracker.domain.usecase.AddHabitUseCase
 import com.example.habittracker.domain.usecase.CompleteHabitUseCase
@@ -31,7 +31,8 @@ class HabitViewModel @Inject constructor(
     private val addHabitUseCase: AddHabitUseCase,
     private val updateHabitUseCase: UpdateHabitUseCase,
     private val deleteHabitUseCase: DeleteHabitUseCase,
-    private val completeHabitUseCase: CompleteHabitUseCase
+    private val completeHabitUseCase: CompleteHabitUseCase,
+    private val reminderScheduler: ReminderScheduler
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HabitUiState())
@@ -51,7 +52,8 @@ class HabitViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = exception.message ?: "Деректерді жүктеу қатесі"
+                            error = exception.message
+                                ?: "Деректерді жүктеу қатесі"
                         )
                     }
                 }
@@ -70,7 +72,9 @@ class HabitViewModel @Inject constructor(
     fun addHabit(
         title: String,
         description: String,
-        targetDays: List<String>
+        targetDays: List<String>,
+        reminderEnabled: Boolean = false,
+        reminderTime: String = "09:00"
     ) {
         if (title.isBlank()) {
             sendMessage("Әдет атауын енгізіңіз")
@@ -78,26 +82,49 @@ class HabitViewModel @Inject constructor(
         }
 
         executeOperation("Әдет сәтті қосылды") {
-            addHabitUseCase(
-                Habit(
-                    title = title.trim(),
-                    description = description.trim(),
-                    targetDays = targetDays,
-                    createdAt = System.currentTimeMillis()
-                )
+            val habit = Habit(
+                title = title.trim(),
+                description = description.trim(),
+                targetDays = targetDays,
+                createdAt = System.currentTimeMillis(),
+                reminderEnabled = reminderEnabled,
+                reminderTime = reminderTime
             )
+
+            val habitId = addHabitUseCase(habit)
+
+            if (reminderEnabled) {
+                reminderScheduler.schedule(
+                    habitId = habitId,
+                    habitTitle = habit.title,
+                    targetDays = habit.targetDays,
+                    reminderTime = habit.reminderTime
+                )
+            }
         }
     }
 
     fun updateHabit(habit: Habit) {
         executeOperation("Әдет жаңартылды") {
             updateHabitUseCase(habit)
+
+            if (habit.reminderEnabled) {
+                reminderScheduler.schedule(
+                    habitId = habit.id,
+                    habitTitle = habit.title,
+                    targetDays = habit.targetDays,
+                    reminderTime = habit.reminderTime
+                )
+            } else {
+                reminderScheduler.cancel(habit.id)
+            }
         }
     }
 
     fun deleteHabit(habit: Habit) {
         executeOperation("Әдет өшірілді") {
             deleteHabitUseCase(habit)
+            reminderScheduler.cancel(habit.id)
         }
     }
 
@@ -119,6 +146,7 @@ class HabitViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 action()
+
                 _events.emit(
                     HabitUiEvent.ShowMessage(successMessage)
                 )
