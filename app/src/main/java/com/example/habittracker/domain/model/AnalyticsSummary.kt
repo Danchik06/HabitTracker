@@ -12,5 +12,9 @@ data class AnalyticsSummary(
     val completionRate: Int = 0,
     val completedThisWeek: Int = 0,
     val plannedThisWeek: Int = 0,
-    val weeklyStats: List<DailyAnalytics> = emptyList()
+    val weeklyStats: List<DailyAnalytics> = emptyList(),
+    val completedThisMonth: Int = 0,
+    val plannedThisMonth: Int = 0,
+    val monthlyCompletionRate: Int = 0,
+    val monthlyStats: List<DailyAnalytics> = emptyList()
 )

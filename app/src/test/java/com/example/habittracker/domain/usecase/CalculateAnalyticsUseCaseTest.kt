@@ -104,6 +104,63 @@ class CalculateAnalyticsUseCaseTest {
         assertEquals(7, result.weeklyStats.size)
     }
 
+    @Test
+    fun `calculates monthly completion rate`() {
+        val habit = createHabit(
+            targetDays = listOf(
+                "Дүйсенбі",
+                "Сейсенбі",
+                "Сәрсенбі"
+            )
+        )
+
+        val logs = listOf(
+            createLog(habit.id, "2026-11-16"),
+            createLog(habit.id, "2026-11-17")
+        )
+
+        val result = useCase(
+            habits = listOf(habit),
+            logs = logs,
+            today = "2026-11-18"
+        )
+
+        assertEquals(2, result.completedThisMonth)
+        assertEquals(3, result.plannedThisMonth)
+        assertEquals(66, result.monthlyCompletionRate)
+        assertEquals(30, result.monthlyStats.size)
+    }
+
+    @Test
+    fun `monthly statistics exclude future days`() {
+        val habit = createHabit(
+            targetDays = listOf(
+                "Дүйсенбі",
+                "Сейсенбі",
+                "Сәрсенбі",
+                "Бейсенбі",
+                "Жұма"
+            )
+        )
+
+        val result = useCase(
+            habits = listOf(habit),
+            logs = emptyList(),
+            today = "2026-11-18"
+        )
+
+        assertEquals(3, result.plannedThisMonth)
+        assertEquals(0, result.completedThisMonth)
+        assertEquals(0, result.monthlyCompletionRate)
+
+        val futureDays = result.monthlyStats.drop(18)
+
+        assertEquals(
+            true,
+            futureDays.all { it.planned == 0 }
+        )
+    }
+
     private fun createHabit(
         targetDays: List<String>
     ) = Habit(

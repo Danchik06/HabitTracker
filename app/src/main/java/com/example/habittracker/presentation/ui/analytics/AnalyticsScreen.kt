@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.horizontalScroll
 import com.example.habittracker.domain.model.DailyAnalytics
 import com.example.habittracker.presentation.state.AnalyticsUiState
 
@@ -171,6 +172,39 @@ fun AnalyticsScreen(
                         }
                     }
 
+                    Card(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "Айлық статистика",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            Text(
+                                text = "${summary.monthlyCompletionRate}%",
+                                style = MaterialTheme.typography.headlineLarge
+                            )
+
+                            LinearProgressIndicator(
+                                progress = summary.monthlyCompletionRate / 100f,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Text(
+                                text = "${summary.completedThisMonth} / " +
+                                        "${summary.plannedThisMonth} орындалған тапсырма",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            MonthlyChart(stats = summary.monthlyStats)
+                        }
+                    }
+
                     Text(
                         text = "Streak көрсеткіштері әр әдеттің жеке тарихы бойынша есептеледі. " +
                                 "Экранда әдеттер арасындағы ең жоғары мән көрсетіледі.",
@@ -274,6 +308,63 @@ private fun WeeklyChart(
                 Text(
                     text = day.dayLabel,
                     fontSize = 11.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonthlyChart(
+    stats: List<DailyAnalytics>
+) {
+    if (stats.isEmpty()) {
+        Text("Айлық статистика әзірге жоқ")
+        return
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .height(150.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        stats.forEach { day ->
+            val barHeight = if (day.planned == 0) {
+                4
+            } else {
+                maxOf(
+                    4,
+                    (88f * day.completed / day.planned).toInt()
+                )
+            }
+
+            Column(
+                modifier = Modifier.width(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(14.dp)
+                        .height(barHeight.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(
+                            if (day.planned == 0) {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
+                        )
+                )
+
+                Spacer(modifier = Modifier.height(5.dp))
+
+                Text(
+                    text = day.dayLabel,
+                    fontSize = 10.sp
                 )
             }
         }

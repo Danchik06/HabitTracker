@@ -37,7 +37,8 @@ class CalculateAnalyticsUseCase {
 
         if (habits.isEmpty()) {
             return AnalyticsSummary(
-                weeklyStats = createEmptyWeek(todayCalendar)
+                weeklyStats = createEmptyWeek(todayCalendar),
+                monthlyStats = createEmptyMonth(todayCalendar)
             )
         }
 
@@ -62,6 +63,26 @@ class CalculateAnalyticsUseCase {
             today = todayCalendar
         )
 
+        val monthlyStats = calculateMonthlyStats(
+            habits = habits,
+            completedLogs = completedLogs,
+            today = todayCalendar
+        )
+
+        val completedThisMonth = monthlyStats.sumOf {
+            it.completed
+        }
+
+        val plannedThisMonth = monthlyStats.sumOf {
+            it.planned
+        }
+
+        val monthlyCompletionRate = if (plannedThisMonth == 0) {
+            0
+        } else {
+            (completedThisMonth * 100) / plannedThisMonth
+        }
+
         val completedThisWeek = weeklyStats.sumOf {
             it.completed
         }
@@ -82,7 +103,11 @@ class CalculateAnalyticsUseCase {
             completionRate = completionRate,
             completedThisWeek = completedThisWeek,
             plannedThisWeek = plannedThisWeek,
-            weeklyStats = weeklyStats
+            weeklyStats = weeklyStats,
+            completedThisMonth = completedThisMonth,
+            plannedThisMonth = plannedThisMonth,
+            monthlyCompletionRate = monthlyCompletionRate,
+            monthlyStats = monthlyStats
         )
     }
 
@@ -137,6 +162,62 @@ class CalculateAnalyticsUseCase {
         }
 
         return currentStreak to bestStreak
+    }
+
+    private fun calculateMonthlyStats(
+        habits: List<Habit>,
+        completedLogs: Map<Long, Set<String>>,
+        today: Calendar
+    ): List<DailyAnalytics> {
+        val firstDay = today.clone() as Calendar
+        firstDay.set(Calendar.DAY_OF_MONTH, 1)
+
+        val daysInMonth = today.getActualMaximum(Calendar.DAY_OF_MONTH)
+
+        return (1..daysInMonth).map { dayOfMonth ->
+            val day = firstDay.clone() as Calendar
+            day.set(Calendar.DAY_OF_MONTH, dayOfMonth)
+
+            var planned = 0
+            var completed = 0
+
+            if (!day.after(today)) {
+                habits.forEach { habit ->
+                    val createdAt = Calendar.getInstance().apply {
+                        timeInMillis = habit.createdAt
+                        normalize()
+                    }
+
+                    if (isScheduled(habit, day, createdAt)) {
+                        planned++
+
+                        if (dateKey(day) in completedLogs[habit.id].orEmpty()) {
+                            completed++
+                        }
+                    }
+                }
+            }
+
+            DailyAnalytics(
+                dayLabel = dayOfMonth.toString(),
+                completed = completed,
+                planned = planned
+            )
+        }
+    }
+
+    private fun createEmptyMonth(
+        today: Calendar
+    ): List<DailyAnalytics> {
+        val daysInMonth = today.getActualMaximum(Calendar.DAY_OF_MONTH)
+
+        return (1..daysInMonth).map { day ->
+            DailyAnalytics(
+                dayLabel = day.toString(),
+                completed = 0,
+                planned = 0
+            )
+        }
     }
 
     private fun calculateWeeklyStats(
