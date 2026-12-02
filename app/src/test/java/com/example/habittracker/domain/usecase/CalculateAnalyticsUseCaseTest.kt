@@ -3,6 +3,7 @@ package com.example.habittracker.domain.usecase
 import com.example.habittracker.domain.model.Habit
 import com.example.habittracker.domain.model.HabitLog
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -14,11 +15,7 @@ class CalculateAnalyticsUseCaseTest {
     @Test
     fun `calculates weekly completion rate`() {
         val habit = createHabit(
-            targetDays = listOf(
-                "Дүйсенбі",
-                "Сейсенбі",
-                "Сәрсенбі"
-            )
+            targetDays = listOf("Дүйсенбі", "Сейсенбі", "Сәрсенбі")
         )
 
         val logs = listOf(
@@ -40,11 +37,7 @@ class CalculateAnalyticsUseCaseTest {
     @Test
     fun `current streak resets when a scheduled day is missed`() {
         val habit = createHabit(
-            targetDays = listOf(
-                "Дүйсенбі",
-                "Сейсенбі",
-                "Сәрсенбі"
-            )
+            targetDays = listOf("Дүйсенбі", "Сейсенбі", "Сәрсенбі")
         )
 
         val logs = listOf(
@@ -65,11 +58,7 @@ class CalculateAnalyticsUseCaseTest {
     @Test
     fun `streak ignores days that are not scheduled`() {
         val habit = createHabit(
-            targetDays = listOf(
-                "Дүйсенбі",
-                "Сәрсенбі",
-                "Жұма"
-            )
+            targetDays = listOf("Дүйсенбі", "Сәрсенбі", "Жұма")
         )
 
         val logs = listOf(
@@ -107,11 +96,7 @@ class CalculateAnalyticsUseCaseTest {
     @Test
     fun `calculates monthly completion rate`() {
         val habit = createHabit(
-            targetDays = listOf(
-                "Дүйсенбі",
-                "Сейсенбі",
-                "Сәрсенбі"
-            )
+            targetDays = listOf("Дүйсенбі", "Сейсенбі", "Сәрсенбі")
         )
 
         val logs = listOf(
@@ -155,10 +140,69 @@ class CalculateAnalyticsUseCaseTest {
 
         val futureDays = result.monthlyStats.drop(18)
 
-        assertEquals(
-            true,
-            futureDays.all { it.planned == 0 }
+        assertEquals(true, futureDays.all { it.planned == 0 })
+    }
+
+    @Test
+    fun `calendar starts with monday and contains complete weeks`() {
+        val habit = createHabit(
+            targetDays = listOf("Дүйсенбі")
         )
+
+        val result = useCase(
+            habits = listOf(habit),
+            logs = emptyList(),
+            today = "2026-11-18"
+        )
+
+        // 2026 жылғы қараша айы жексенбіде басталады.
+        // Сондықтан алғашқы 6 ұяшық бос болуы керек.
+        assertEquals("Қараша 2026", result.monthLabel)
+        assertEquals(42, result.calendarDays.size)
+
+        for (index in 0 until 6) {
+            assertEquals(null, result.calendarDays[index])
+        }
+
+        assertEquals(1, result.calendarDays[6]?.dayNumber)
+        assertEquals(30, result.calendarDays[35]?.dayNumber)
+    }
+
+    @Test
+    fun `calendar contains daily completion data`() {
+        val habit = createHabit(
+            targetDays = listOf(
+                "Дүйсенбі",
+                "Сейсенбі",
+                "Сәрсенбі"
+            )
+        )
+
+        val logs = listOf(
+            createLog(habit.id, "2026-11-16"),
+            createLog(habit.id, "2026-11-17")
+        )
+
+        val result = useCase(
+            habits = listOf(habit),
+            logs = logs,
+            today = "2026-11-18"
+        )
+
+        // Қараша 2026: алғашқы 6 ұяшық бос.
+        // 16 қараша күнінің индексі: 6 + 15 = 21.
+        val completedDay = result.calendarDays[21]
+
+        assertNotNull(completedDay)
+        assertEquals(16, completedDay?.dayNumber)
+        assertEquals(1, completedDay?.completed)
+        assertEquals(1, completedDay?.planned)
+
+        val missedDay = result.calendarDays[23]
+
+        assertEquals(18, missedDay?.dayNumber)
+        assertEquals(0, missedDay?.completed)
+        assertEquals(1, missedDay?.planned)
     }
 
     private fun createHabit(

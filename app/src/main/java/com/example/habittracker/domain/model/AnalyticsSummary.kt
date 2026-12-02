@@ -6,6 +6,12 @@ data class DailyAnalytics(
     val planned: Int
 )
 
+data class CalendarDayAnalytics(
+    val dayNumber: Int,
+    val completed: Int,
+    val planned: Int
+)
+
 data class AnalyticsSummary(
     val currentStreak: Int = 0,
     val bestStreak: Int = 0,
@@ -16,5 +22,7 @@ data class AnalyticsSummary(
     val completedThisMonth: Int = 0,
     val plannedThisMonth: Int = 0,
     val monthlyCompletionRate: Int = 0,
-    val monthlyStats: List<DailyAnalytics> = emptyList()
+    val monthlyStats: List<DailyAnalytics> = emptyList(),
+    val monthLabel: String = "",
+    val calendarDays: List<CalendarDayAnalytics?> = emptyList()
 )

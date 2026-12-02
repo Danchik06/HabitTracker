@@ -1,7 +1,9 @@
 package com.example.habittracker.presentation.ui.analytics
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.horizontalScroll
+import com.example.habittracker.domain.model.CalendarDayAnalytics
 import com.example.habittracker.domain.model.DailyAnalytics
 import com.example.habittracker.presentation.state.AnalyticsUiState
 
@@ -44,9 +46,7 @@ fun AnalyticsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text("Статистика")
-                },
+                title = { Text("Статистика") },
                 navigationIcon = {
                     TextButton(onClick = onBack) {
                         Text("Артқа")
@@ -123,9 +123,7 @@ fun AnalyticsScreen(
                         )
                     }
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    Card(modifier = Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -154,9 +152,7 @@ fun AnalyticsScreen(
                         }
                     }
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    Card(modifier = Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -166,15 +162,11 @@ fun AnalyticsScreen(
                                 style = MaterialTheme.typography.titleMedium
                             )
 
-                            WeeklyChart(
-                                stats = summary.weeklyStats
-                            )
+                            WeeklyChart(stats = summary.weeklyStats)
                         }
                     }
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    Card(modifier = Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -202,6 +194,63 @@ fun AnalyticsScreen(
                             )
 
                             MonthlyChart(stats = summary.monthlyStats)
+                        }
+                    }
+
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Text(
+                                text = "Әдеттер күнтізбесі",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            Text(
+                                text = summary.monthLabel,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            MonthlyCalendar(
+                                days = summary.calendarDays
+                            )
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(14.dp)
+                                        .height(14.dp)
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(
+                                            MaterialTheme.colorScheme.surfaceVariant
+                                        )
+                                )
+
+                                Text(
+                                    text = "Жоспар жоқ",
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+
+                                Box(
+                                    modifier = Modifier
+                                        .width(14.dp)
+                                        .height(14.dp)
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        )
+                                )
+
+                                Text(
+                                    text = "Орындалған",
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
                         }
                     }
 
@@ -270,10 +319,7 @@ private fun WeeklyChart(
             val barHeight = if (day.planned == 0) {
                 4
             } else {
-                maxOf(
-                    4,
-                    (88f * day.completed / day.planned).toInt()
-                )
+                maxOf(4, (88f * day.completed / day.planned).toInt())
             }
 
             Column(
@@ -305,10 +351,7 @@ private fun WeeklyChart(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Text(
-                    text = day.dayLabel,
-                    fontSize = 11.sp
-                )
+                Text(text = day.dayLabel, fontSize = 11.sp)
             }
         }
     }
@@ -335,10 +378,7 @@ private fun MonthlyChart(
             val barHeight = if (day.planned == 0) {
                 4
             } else {
-                maxOf(
-                    4,
-                    (88f * day.completed / day.planned).toInt()
-                )
+                maxOf(4, (88f * day.completed / day.planned).toInt())
             }
 
             Column(
@@ -362,11 +402,110 @@ private fun MonthlyChart(
 
                 Spacer(modifier = Modifier.height(5.dp))
 
-                Text(
-                    text = day.dayLabel,
-                    fontSize = 10.sp
-                )
+                Text(text = day.dayLabel, fontSize = 10.sp)
             }
+        }
+    }
+}
+
+@Composable
+private fun MonthlyCalendar(
+    days: List<CalendarDayAnalytics?>
+) {
+    val weekDays = listOf("Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс")
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        weekDays.forEach { day ->
+            Text(
+                text = day,
+                modifier = Modifier.weight(1f),
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        days.chunked(7).forEach { week ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                week.forEach { day ->
+                    if (day == null) {
+                        Spacer(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                        )
+                    } else {
+                        CalendarDayCell(
+                            day = day,
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalendarDayCell(
+    day: CalendarDayAnalytics,
+    modifier: Modifier = Modifier
+) {
+    val hasPlan = day.planned > 0
+
+    val completion = if (hasPlan) {
+        day.completed.toFloat() / day.planned
+    } else {
+        0f
+    }
+
+    val backgroundColor = if (hasPlan) {
+        MaterialTheme.colorScheme.primaryContainer.copy(
+            alpha = 0.2f + completion.coerceIn(0f, 1f) * 0.8f
+        )
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+
+    val contentColor = if (hasPlan) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(backgroundColor)
+            .padding(2.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = day.dayNumber.toString(),
+                fontSize = 12.sp,
+                color = contentColor
+            )
+
+            Text(
+                text = "${day.completed}/${day.planned}",
+                fontSize = 8.sp,
+                color = contentColor
+            )
         }
     }
 }

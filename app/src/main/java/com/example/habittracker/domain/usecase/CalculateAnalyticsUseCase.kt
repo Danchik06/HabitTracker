@@ -1,6 +1,7 @@
 package com.example.habittracker.domain.usecase
 
 import com.example.habittracker.domain.model.AnalyticsSummary
+import com.example.habittracker.domain.model.CalendarDayAnalytics
 import com.example.habittracker.domain.model.DailyAnalytics
 import com.example.habittracker.domain.model.Habit
 import com.example.habittracker.domain.model.HabitLog
@@ -27,6 +28,12 @@ class CalculateAnalyticsUseCase {
         Calendar.SUNDAY to ("Жексенбі" to "Жс")
     )
 
+    private val monthNames = listOf(
+        "Қаңтар", "Ақпан", "Наурыз", "Сәуір",
+        "Мамыр", "Маусым", "Шілде", "Тамыз",
+        "Қыркүйек", "Қазан", "Қараша", "Желтоқсан"
+    )
+
     operator fun invoke(
         habits: List<Habit>,
         logs: List<HabitLog>,
@@ -35,19 +42,62 @@ class CalculateAnalyticsUseCase {
         val todayCalendar = parseDate(today)
             ?: return AnalyticsSummary()
 
-        if (habits.isEmpty()) {
-            return AnalyticsSummary(
-                weeklyStats = createEmptyWeek(todayCalendar),
-                monthlyStats = createEmptyMonth(todayCalendar)
+        val weeklyStats = if (habits.isEmpty()) {
+            createEmptyWeek(todayCalendar)
+        } else {
+            calculateWeeklyStats(
+                habits,
+                completedLogs(logs),
+                todayCalendar
             )
         }
 
-        val completedLogs = logs
-            .filter { it.isCompleted }
-            .groupBy { it.habitId }
-            .mapValues { (_, habitLogs) ->
-                habitLogs.map { it.date }.toSet()
-            }
+        val monthlyStats = if (habits.isEmpty()) {
+            createEmptyMonth(todayCalendar)
+        } else {
+            calculateMonthlyStats(
+                habits,
+                completedLogs(logs),
+                todayCalendar
+            )
+        }
+
+        val completedThisMonth = monthlyStats.sumOf { it.completed }
+        val plannedThisMonth = monthlyStats.sumOf { it.planned }
+
+        val monthlyCompletionRate = percentage(
+            completedThisMonth,
+            plannedThisMonth
+        )
+
+        val completedThisWeek = weeklyStats.sumOf { it.completed }
+        val plannedThisWeek = weeklyStats.sumOf { it.planned }
+
+        val completionRate = percentage(
+            completedThisWeek,
+            plannedThisWeek
+        )
+
+        val calendarDays = createCalendarDays(
+            monthlyStats,
+            todayCalendar
+        )
+
+        if (habits.isEmpty()) {
+            return AnalyticsSummary(
+                completedThisWeek = 0,
+                plannedThisWeek = 0,
+                weeklyStats = weeklyStats,
+                completedThisMonth = 0,
+                plannedThisMonth = 0,
+                monthlyCompletionRate = 0,
+                monthlyStats = monthlyStats,
+                monthLabel = monthLabel(todayCalendar),
+                calendarDays = calendarDays
+            )
+        }
+
+        val completedLogs = completedLogs(logs)
 
         val streaks = habits.map { habit ->
             calculateStreaks(
@@ -55,46 +105,6 @@ class CalculateAnalyticsUseCase {
                 completedDates = completedLogs[habit.id].orEmpty(),
                 today = todayCalendar
             )
-        }
-
-        val weeklyStats = calculateWeeklyStats(
-            habits = habits,
-            completedLogs = completedLogs,
-            today = todayCalendar
-        )
-
-        val monthlyStats = calculateMonthlyStats(
-            habits = habits,
-            completedLogs = completedLogs,
-            today = todayCalendar
-        )
-
-        val completedThisMonth = monthlyStats.sumOf {
-            it.completed
-        }
-
-        val plannedThisMonth = monthlyStats.sumOf {
-            it.planned
-        }
-
-        val monthlyCompletionRate = if (plannedThisMonth == 0) {
-            0
-        } else {
-            (completedThisMonth * 100) / plannedThisMonth
-        }
-
-        val completedThisWeek = weeklyStats.sumOf {
-            it.completed
-        }
-
-        val plannedThisWeek = weeklyStats.sumOf {
-            it.planned
-        }
-
-        val completionRate = if (plannedThisWeek == 0) {
-            0
-        } else {
-            (completedThisWeek * 100) / plannedThisWeek
         }
 
         return AnalyticsSummary(
@@ -107,8 +117,73 @@ class CalculateAnalyticsUseCase {
             completedThisMonth = completedThisMonth,
             plannedThisMonth = plannedThisMonth,
             monthlyCompletionRate = monthlyCompletionRate,
-            monthlyStats = monthlyStats
+            monthlyStats = monthlyStats,
+            monthLabel = monthLabel(todayCalendar),
+            calendarDays = calendarDays
         )
+    }
+
+    private fun completedLogs(
+        logs: List<HabitLog>
+    ): Map<Long, Set<String>> {
+        return logs
+            .filter { it.isCompleted }
+            .groupBy { it.habitId }
+            .mapValues { (_, habitLogs) ->
+                habitLogs.map { it.date }.toSet()
+            }
+    }
+
+    private fun percentage(
+        completed: Int,
+        planned: Int
+    ): Int {
+        return if (planned == 0) {
+            0
+        } else {
+            completed * 100 / planned
+        }
+    }
+
+    private fun monthLabel(today: Calendar): String {
+        val month = today.get(Calendar.MONTH)
+        val year = today.get(Calendar.YEAR)
+
+        return "${monthNames[month]} $year"
+    }
+
+    private fun createCalendarDays(
+        monthlyStats: List<DailyAnalytics>,
+        today: Calendar
+    ): List<CalendarDayAnalytics?> {
+        val firstDay = today.clone() as Calendar
+        firstDay.set(Calendar.DAY_OF_MONTH, 1)
+
+        // Дүйсенбі — аптаның бірінші күні.
+        val leadingDays = (
+                firstDay.get(Calendar.DAY_OF_WEEK) -
+                        Calendar.MONDAY + 7
+                ) % 7
+
+        val days = monthlyStats.mapIndexed { index, stat ->
+            CalendarDayAnalytics(
+                dayNumber = index + 1,
+                completed = stat.completed,
+                planned = stat.planned
+            )
+        }
+
+        val result = MutableList<CalendarDayAnalytics?>(
+            leadingDays
+        ) { null }
+
+        result.addAll(days)
+
+        while (result.size % 7 != 0) {
+            result.add(null)
+        }
+
+        return result
     }
 
     private fun calculateStreaks(
@@ -125,7 +200,6 @@ class CalculateAnalyticsUseCase {
             return 0 to 0
         }
 
-        // Best streak: бүкіл тарих бойынша.
         var bestStreak = 0
         var currentRun = 0
 
@@ -144,8 +218,6 @@ class CalculateAnalyticsUseCase {
             historyDay.add(Calendar.DAY_OF_MONTH, 1)
         }
 
-        // Current streak: бүгіннен бастап кері қарай.
-        // Жоспарда жоқ күндер есепке алынбайды.
         var currentStreak = 0
         val cursor = today.clone() as Calendar
 
@@ -238,7 +310,6 @@ class CalculateAnalyticsUseCase {
             var planned = 0
             var completed = 0
 
-            // Болашақ күндерді есепке алмаймыз.
             if (!day.after(today)) {
                 habits.forEach { habit ->
                     val createdAt = Calendar.getInstance().apply {
@@ -249,10 +320,7 @@ class CalculateAnalyticsUseCase {
                     if (isScheduled(habit, day, createdAt)) {
                         planned++
 
-                        val completedDates =
-                            completedLogs[habit.id].orEmpty()
-
-                        if (dateKey(day) in completedDates) {
+                        if (dateKey(day) in completedLogs[habit.id].orEmpty()) {
                             completed++
                         }
                     }
