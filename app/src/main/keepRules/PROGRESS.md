@@ -2,12 +2,10 @@
 
 **Жоба:** Habit Tracker Android Application  
 **Package:** `com.example.habittracker`  
-**Платформа:** Android  
-**Архитектура:** MVVM + Clean Architecture  
 **Branch:** `master`  
-**Негізгі репозиторий:** `Danchik06/HabitTracker`  
-**Құжат орналасуы:** `app/src/main/keepRules/`  
-**Соңғы жаңарту:** 2026-11-16
+**GitHub:** `Danchik06/HabitTracker`  
+**Құжат жолы:** `app/src/main/keepRules/PROGRESS.md`  
+**Соңғы жаңарту:** 2026-12-04
 
 ---
 
@@ -20,218 +18,102 @@
 | 3. Domain Layer | Аяқталды |
 | 4. Dependency Injection | Аяқталды |
 | 5. Presentation Layer | Аяқталды |
-| 6. UI Development | Analytics топтамасы күтілуде |
-| 7. Notifications | Басталмаған |
-| 8. Extended Analytics | Басталмаған |
-| 9. Testing & Release | Басталмаған |
+| 6. UI Development және негізгі Analytics | Аяқталды |
+| 7. Notifications / Reminders | Аяқталды |
+| 8. Extended Analytics | Аяқталды |
+| 9. Testing & Release | Орындалуда |
 
-## 2. Phase 1 — Project Planning
+## 2. Аяқталған негізгі мүмкіндіктер
 
-- [x] Жобаның мақсаты анықталды.
-- [x] Функционалдық талаптар анықталды.
-- [x] Kotlin және Android платформасы таңдалды.
-- [x] Jetpack Compose және Material 3 бекітілді.
-- [x] MVVM + Clean Architecture таңдалды.
-- [x] Технологиялық стек анықталды.
-- [x] Roadmap дайындалды.
+### Phase 1–5 — Негізгі архитектура
+- [x] Project Planning
+- [x] Kotlin және Jetpack Compose + Material 3
+- [x] MVVM + Clean Architecture
+- [x] Room Database, DAO, Entity, Repository
+- [x] Domain Models және Use Cases
+- [x] Hilt Dependency Injection
+- [x] ViewModels, StateFlow және UI State
 
-**Нәтиже:** жоспарлау кезеңі аяқталды.
-
-## 3. Phase 2 — Data Layer
-
-- [x] `HabitEntity`
-- [x] `HabitDao`
-- [x] `HabitLogEntity`
-- [x] `HabitLogDao`
-- [x] `AppDatabase`
-- [x] `Converters`
-- [x] `HabitMapper`
-- [x] `HabitLogMapper`
-- [x] `HabitRepositoryImpl`
-- [x] `HabitLogRepositoryImpl`
-- [x] `MIGRATION_1_2`
-- [x] DAO CRUD Tests
-- [x] Repository Tests
-- [x] Converter Tests
-- [x] Database Migration Test
-
-**Тексеру:** пайдаланушы Data Layer тесттері мен Gradle Build сәтті аяқталғанын растады.
-
-**Нәтиже:** Data Layer аяқталды.
-
-## 4. Phase 3 — Domain Layer
-
-- [x] `Habit` Domain Model
-- [x] `HabitLog` Domain Model
-- [x] `HabitRepository`
-- [x] `HabitLogRepository`
-- [x] `GetAllHabitsUseCase`
-- [x] `AddHabitUseCase`
-- [x] `UpdateHabitUseCase`
-- [x] `DeleteHabitUseCase`
-- [x] `CompleteHabitUseCase`
-- [x] `GetHabitHistoryUseCase`
-- [x] Use Case Unit Tests
-
-**Тексеру:** пайдаланушы 8 Unit Test сәтті өткенін растады.
-
-**Нәтиже:** Domain Layer аяқталды.
-
-## 5. Phase 4 — Dependency Injection
-
-- [x] `HabitTrackerApp.kt`
-- [x] `@HiltAndroidApp`
-- [x] `DatabaseModule`
-- [x] `RepositoryModule`
-- [x] `UseCaseModule`
-- [x] Manifest конфигурациясы
-- [x] Hilt интеграциясы
-
-**Тексеру:** пайдаланушы `BUILD SUCCESSFUL` нәтижесін растады.
-
-**Нәтиже:** Dependency Injection аяқталды.
-
-## 6. Phase 5 — Presentation Layer
-
-- [x] `HabitUiState`
-- [x] `HabitUiEvent`
-- [x] `HabitViewModel`
-- [x] StateFlow
-- [x] SharedFlow
-- [x] Habit тізімін бақылау
-- [x] Add / Update / Delete / Complete операциялары
-- [x] `MainDispatcherRule`
-- [x] `HabitViewModelTest`
-- [x] 9 ViewModel Unit Tests
-
-**Тексеру:** пайдаланушы барлық 9 ViewModel Unit Test сәтті өткенін растады.
-
-**Нәтиже:** Presentation Layer аяқталды.
-
-## 7. Phase 6 — UI Development
-
-### GitHub-та бар және пайдаланушы жұмысын растаған
-
-- [x] Compose конфигурациясы
-- [x] Material 3 Theme
-- [x] Home Screen
-- [x] Habit Card
-- [x] Add Habit Screen
-- [x] Edit Habit Screen
-- [x] Delete Confirmation Dialog
+### Phase 6 — UI Development
+- [x] Home Screen және Habit Card
+- [x] Әдет қосу / өңдеу / жою
 - [x] Form Validation
 - [x] Navigation Compose
-- [x] MainActivity интеграциясы
+- [x] Analytics Dashboard
+- [x] Апталық статистика және streak көрсеткіштері
 
-### Analytics Dashboard топтамасы
-
-- [x] `AnalyticsSummary` Domain Model
-- [x] `CalculateAnalyticsUseCase`
-- [x] `AnalyticsUiState`
-- [x] `AnalyticsViewModel`
-- [x] `AnalyticsScreen`
-- [x] Current Streak
-- [x] Best Streak
-- [x] Completion Rate
-- [x] Weekly Statistics
-- [x] Home Screen-нен Analytics Screen-ге өту
-- [x] Analytics есептеу Unit Tests
-- [x] Gradle Build
-- [x] Analytics функционалын қолмен тексеру
-
-**Нәтиже:** негізгі интерфейс пен Analytics Dashboard дайын болғанда Phase 6 аяқталады.
-
-## 8. Phase 7 — Notifications
-
-- [x] WorkManager конфигурациясы
-- [x] `ReminderWorker`
+### Phase 7 — Notifications / Reminders
+- [x] Reminder деректерін Room-да сақтау
+- [x] WorkManager және Reminder Worker
 - [x] Notification Channel
-- [x] Android 13+ Notification Permission
-- [x] Reminder Scheduling
-- [x] Notification Actions
-- [x] Reminder Cancellation
-- [x] Қажет болса AlarmManager қажеттілігін бағалау
-- [x] Notification Tests
+- [x] Android 13+ notification permission
+- [x] Reminder UI және ViewModel интеграциясы
+- [x] Пайдаланушы 2026-12-02 күні тесттер мен build сәтті өткенін растады
 
-**Нәтиже:** әдеттерге арналған еске салғыштар жұмыс істейді.
+### Phase 8 — Extended Analytics
+- [x] Monthly Statistics
+- [x] Monthly Completion Rate
+- [x] Calendar View
+- [x] Habit Heatmap
+- [x] Әдет бойынша жеке статистика
+- [x] Пайдаланушы 2026-12-02 күні тиісті тесттер мен build сәтті өткенін растады
 
-## 9. Phase 8 — Extended Analytics
+## 3. Phase 9 — Testing & Release
 
-Phase 6 ішінде негізгі статистика іске асырылады. Бұл кезеңде кеңейтілген статистика жасалады.
+| Ішкі кезең | Мәртебе | Негіз |
+|---|---|---|
+| 9.1 Database Migration Testing | Аяқталды | Пайдаланушы тесттер сәтті өтіп, push жасалғанын растады |
+| 9.2 Compose UI Testing | Аяқталды | AndroidX Test тәуелділіктері жаңартылды; пайдаланушы барлық тесттер сәтті өтіп, push жасалғанын растады |
+| 9.3 Error Handling | Аяқталды | AnalyticsViewModel және UI error state тесттері; пайдаланушы тесттер сәтті өтіп, push жасалғанын растады |
+| 9.4 Performance Testing | Келесі | Әзірге орындалмаған |
+| 9.5 Release Preparation | Күтуде | Performance кезеңінен кейін |
 
-- [ ] Monthly Statistics
-- [ ] Monthly Completion Rate
-- [ ] Calendar View
-- [ ] Habit Heatmap
-- [ ] Habit бойынша жеке статистика
-- [ ] Extended Analytics Tests
+### 9.4 Performance Testing — жоспар
+- [ ] Қосымшаның іске қосылу уақытын өлшеу
+- [ ] Home Screen тізімі көп әдет болғанда қалай жұмыс істейтінін тексеру
+- [ ] Analytics есептеуінің үлкенірек деректер жиынындағы уақытын өлшеу
+- [ ] Room сұраныстары мен Flow тізбектерінің жүктемесін бағалау
+- [ ] Қайталанатын немесе артық дерек жүктеуді анықтау
+- [ ] Өлшемдерге сүйеніп қана қажет оптимизация енгізу
+- [ ] Қайтадан Unit Tests, Instrumented Tests және Build орындау
 
-**Нәтиже:** кеңейтілген аналитика дайын.
+**Алдын ала байқалған тексеру нүктесі:** `AnalyticsViewModel` әр әдет үшін жеке `getHabitHistoryUseCase(habit.id)` Flow құрып, оларды `combine` арқылы біріктіреді. Әдеттер саны өскенде өнімділікке әсері өлшенуі керек. Бұл әзірге оптимизация қажет екенінің дәлелі емес.
 
-## 10. Phase 9 — Testing & Release
+### 9.5 Release Preparation — жоспар
+- [ ] App Icon және қолданба атауын тексеру
+- [ ] `versionCode` және `versionName` орнату
+- [ ] Release build конфигурациясын тексеру
+- [ ] Release APK құрастыру және орнату арқылы тексеру
+- [ ] Қажет болса AAB құрастыру
+- [ ] Қорғауға арналған финалдық құжаттама дайындау
 
-- [ ] Unit Testing толық тексерісі
-- [ ] Integration Testing
-- [ ] UI Testing
-- [ ] Database Testing
-- [ ] Migration Testing
-- [ ] Error Handling
-- [ ] Performance Testing
-- [ ] App Icon
-- [ ] Version Configuration
-- [ ] Release APK
-- [ ] AAB (қажет болса)
-- [ ] Final Documentation
+## 4. Соңғы GitHub күйі
 
-**Нәтиже:** емтиханға дайын Android қосымшасы.
-
----
-
-## 11. GitHub күйі
-
-Репозиторий: `Danchik06/HabitTracker`  
-Branch: `master`
-
-Соңғы тексерілген UI commit:
+- Repository: `Danchik06/HabitTracker`
+- Branch: `master`
+- Соңғы тексерілген commit:
 
 ```text
-ac6355598fb61599939801f3f26d8f6eec258400
-feat(ui): add habit creation, editing and navigation
+151533fc7d20405748676cf2ad9291bff203109a
+test(error-handling): cover analytics and screen error states
 ```
 
 Оған дейін:
-- `a5e4ec1` — Compose және Home Screen.
-- `ac63555` — Add/Edit Screen және Navigation Compose.
+- `e018d3cc9a5cb3ba2fc4e76878b747876ec55f9c` — Compose UI interaction tests
+- `c968c415fe64a32e0e4e146055a5cb17a573bd17` — AndroidX Test dependencies compatibility
+- `084568aa8e8338fb8689d0f86898da0fbbb85427` — Database migration tests
 
-Analytics топтамасының коды осы commit-тен кейін ұсынылды. Оның GitHub-қа push жасалғаны және Build/Test нәтижесі әзірге расталған жоқ.
+## 5. Келесі нақты жұмыс
 
-## 12. Келесі нақты тапсырмалар
+**Phase 9.4 — Performance Testing** бастау.
 
-1. Analytics топтамасындағы файлдарды енгізу.
-2. `testDebugUnitTest` орындау.
-3. `assembleDebug` орындау.
-4. Analytics экранды қолмен тексеру.
-5. Нәтижелерді растау.
-6. `PROGRESS.md` мәртебесін жаңарту.
-7. Git commit жасау.
-8. Phase 7 — Notifications кезеңіне көшу.
+Алдымен өлшеу сценарийлері мен бастапқы көрсеткіштерді жинау керек. Өнімділік мәселесі дәлелденбейінше кодты жаппай өзгертуге болмайды. Өзгерістер қажет болса, нақты файлдар мен тесттер бір топтамада анықталады.
 
-**Ұсынылатын commit:**
+## 6. Жұмыс ережелері
 
-```text
-feat(ui): add analytics dashboard and weekly statistics
-```
-
----
-
-## 13. Жұмыс ережелері
-
-- `PROJECT_INSTRUCTIONS.md` — негізгі жұмыс нұсқаулығы.
-- Кодты тек `Danchik06/HabitTracker` GitHub репозиторийінен тексеру.
-- Пайдаланушыдан кодты чатқа көшіріп жіберуді сұрамау.
-- Қажетті файлды GitHub-тан табу мүмкін болмаса, оның нақты жолын көрсету.
-- Негізгі құжаттар `app/src/main/keepRules/` ішінде сақталады.
-- Пайдаланушы құжаттардың жаңартылған нұсқаларын өзі ауыстырады.
-- Build/Test расталмаған тапсырма аяқталды деп белгіленбейді.
-- Әр аяқталған логикалық өзгеріске жеке Git commit жасалады.
-- AI commit жасалды деп жалған мәлімдеме жасамайды.
+- Кодтың негізгі көзі — GitHub репозиторийінің `master` branch-ы.
+- Әр техникалық тапсырма алдында соңғы commit, файлдар ағашы және тиісті файлдардың мазмұны тексеріледі.
+- Пайдаланушы тест/build нәтижесін растаған жағдайда ғана оны орындалды деп белгілеу.
+- Тексерілмеген өзгерісті аяқталды деп көрсетпеу.
+- GitHub-қа commit/push-ты пайдаланушының нақты өтінішінсіз жасамау.
+- Әр аяқталған логикалық кезеңге commit message ұсыну.
