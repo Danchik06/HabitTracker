@@ -272,4 +272,56 @@ class HabitScreensTest {
 
         assertEquals(true, backClicked)
     }
+
+    @Test
+    fun homeScreen_displaysErrorState() {
+        composeRule.setContent {
+            HabitTrackerTheme {
+                HomeScreen(
+                    uiState = HabitUiState(
+                        habits = emptyList(),
+                        isLoading = false,
+                        error = "Деректерді жүктеу қатесі"
+                    ),
+                    snackbarHostState = SnackbarHostState(),
+                    onCompleteHabit = {},
+                    onDeleteHabit = {},
+                    onAddHabit = {},
+                    onEditHabit = {},
+                    onOpenAnalytics = {}
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithText("Деректерді жүктеу қатесі")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun analyticsScreen_displaysErrorAndBackAction() {
+        var backClicked = false
+
+        composeRule.setContent {
+            HabitTrackerTheme {
+                AnalyticsScreen(
+                    uiState = AnalyticsUiState(
+                        isLoading = false,
+                        error = "Статистиканы жүктеу қатесі"
+                    ),
+                    onBack = { backClicked = true }
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithText("Статистиканы жүктеу қатесі")
+            .assertIsDisplayed()
+
+        composeRule
+            .onNodeWithText("Артқа қайту")
+            .performClick()
+
+        assertEquals(true, backClicked)
+    }
 }
