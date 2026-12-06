@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -37,6 +38,7 @@ object ReminderNotificationManager {
         manager?.createNotificationChannel(channel)
     }
 
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     fun showReminder(
         context: Context,
         habitId: Long,
@@ -63,7 +65,7 @@ object ReminderNotificationManager {
             context,
             CHANNEL_ID
         )
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_name)
             .setContentTitle("Әдетті орындау уақыты!")
             .setContentText(habitTitle)
             .setContentIntent(pendingIntent)

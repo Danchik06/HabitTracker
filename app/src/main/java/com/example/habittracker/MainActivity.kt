@@ -51,7 +51,15 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     uiState = uiState,
                     analyticsUiState = analyticsUiState,
-                    snackbarHostState = snackbarHostState
+                    snackbarHostState = snackbarHostState,
+                    onOpenOnboarding = {
+                        startActivity(
+                            OnboardingActivity.createIntent(
+                                context = this@MainActivity,
+                                fromHome = true
+                            )
+                        )
+                    }
                 )
             }
         }

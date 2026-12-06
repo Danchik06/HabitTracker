@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.onNodeWithContentDescription
 import com.example.habittracker.domain.model.AnalyticsSummary
 import com.example.habittracker.domain.model.Habit
 import com.example.habittracker.domain.model.HabitAnalytics
@@ -323,5 +324,30 @@ class HabitScreensTest {
             .performClick()
 
         assertEquals(true, backClicked)
+    }
+
+    @Test
+    fun homeScreen_menuOpensOnboarding() {
+        var onboardingClicked = false
+
+        composeRule.setContent {
+            HabitTrackerTheme {
+                HomeScreen(
+                    uiState = HabitUiState(isLoading = false),
+                    snackbarHostState = SnackbarHostState(),
+                    onCompleteHabit = {},
+                    onDeleteHabit = {},
+                    onAddHabit = {},
+                    onEditHabit = {},
+                    onOpenAnalytics = {},
+                    onOpenOnboarding = { onboardingClicked = true }
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Мәзір").performClick()
+        composeRule.onNodeWithText("Таныстыру беті").performClick()
+
+        assertEquals(true, onboardingClicked)
     }
 }

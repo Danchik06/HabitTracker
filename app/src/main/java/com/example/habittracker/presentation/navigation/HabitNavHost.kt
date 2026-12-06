@@ -36,7 +36,8 @@ fun HabitNavHost(
     viewModel: HabitViewModel,
     uiState: HabitUiState,
     analyticsUiState: AnalyticsUiState,
-    snackbarHostState: SnackbarHostState
+    snackbarHostState: SnackbarHostState,
+    onOpenOnboarding: () -> Unit
 ) {
     val navController = rememberNavController()
 
@@ -60,7 +61,8 @@ fun HabitNavHost(
                 },
                 onOpenAnalytics = {
                     navController.navigate(HabitRoutes.ANALYTICS)
-                }
+                },
+                onOpenOnboarding = onOpenOnboarding
             )
         }
 

@@ -64,8 +64,9 @@ class OnboardingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Онбординг бұрын өтілген болса, тікелей негізгі экранға өтеміз
-        if (prefs.getBoolean(KEY_DONE, false)) {
+        // Бірінші іске қосуда ғана автоматты түрде өткізіледі.
+        // Мәзірден ашылса, бет әрқашан көрсетіледі.
+        if (!openedFromHome && prefs.getBoolean(KEY_DONE, false)) {
             openMain()
             return
         }
@@ -74,6 +75,7 @@ class OnboardingActivity : AppCompatActivity() {
         videoPosition = savedInstanceState?.getInt(STATE_VIDEO_POS) ?: 0
 
         bindViews()
+        etName.setText(prefs.getString(KEY_NAME, "").orEmpty())
         applyWindowInsets()
         setupRadioButtons()
         setupCheckBoxes()
@@ -253,6 +255,11 @@ class OnboardingActivity : AppCompatActivity() {
 
     // ---------- Навигация: Compose MainActivity-ге өту ----------
     private fun openMain() {
+        if (openedFromHome) {
+            // MainActivity артта тұр, қайта ашудың қажеті жоқ
+            finish()
+            return
+        }
         startActivity(Intent(this, MainActivity::class.java))
         finish()
     }
@@ -272,15 +279,25 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    private companion object {
-        const val PREFS_NAME = "onboarding"
-        const val KEY_DONE = "done"
-        const val KEY_NAME = "name"
-        const val KEY_GOAL = "goal"
-        const val KEY_NOTIFICATIONS = "notifications"
-        const val KEY_MORNING = "morning"
-        const val STATE_VIDEO_POS = "video_pos"
-        const val TEST_VIDEO_URL =
+    companion object {
+        private const val EXTRA_FROM_HOME = "from_home"
+
+        fun createIntent(context: Context, fromHome: Boolean = false): Intent =
+            Intent(context, OnboardingActivity::class.java)
+                .putExtra(EXTRA_FROM_HOME, fromHome)
+
+        private const val PREFS_NAME = "onboarding"
+        private const val KEY_DONE = "done"
+        private const val KEY_NAME = "name"
+        private const val KEY_GOAL = "goal"
+        private const val KEY_NOTIFICATIONS = "notifications"
+        private const val KEY_MORNING = "morning"
+        private const val STATE_VIDEO_POS = "video_pos"
+        private const val TEST_VIDEO_URL =
             "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    }
+
+    private val openedFromHome by lazy {
+        intent.getBooleanExtra(EXTRA_FROM_HOME, false)
     }
 }

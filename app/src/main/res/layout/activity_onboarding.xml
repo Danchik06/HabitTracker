@@ -32,9 +32,8 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:layout_marginStart="16dp"
-                android:background="@drawable/bg_onb_circle"
                 android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_launcher_foreground" />
+                android:src="@mipmap/ic_launcher" />
         </LinearLayout>
 
         <!-- TextView -->
