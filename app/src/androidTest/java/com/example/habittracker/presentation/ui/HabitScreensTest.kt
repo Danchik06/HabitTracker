@@ -350,4 +350,31 @@ class HabitScreensTest {
 
         assertEquals(true, onboardingClicked)
     }
+
+    @Test
+    fun homeScreen_menuShowsAllActionsAndAboutDialog() {
+        composeRule.setContent {
+            HabitTrackerTheme {
+                HomeScreen(
+                    uiState = HabitUiState(isLoading = false),
+                    snackbarHostState = SnackbarHostState(),
+                    onCompleteHabit = {},
+                    onDeleteHabit = {},
+                    onAddHabit = {},
+                    onEditHabit = {},
+                    onOpenAnalytics = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Мәзір").performClick()
+
+        composeRule.onNodeWithText("Таныстыру беті").assertIsDisplayed()
+        composeRule.onNodeWithText("Еске салғыш баптаулары").assertIsDisplayed()
+        composeRule.onNodeWithText("Қолданбаны бөлісу").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Қолданба туралы").performClick()
+
+        composeRule.onNodeWithText("Жабу").assertIsDisplayed()
+    }
 }

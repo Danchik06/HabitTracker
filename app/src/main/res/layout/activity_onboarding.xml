@@ -26,14 +26,6 @@
                 android:layout_height="96dp"
                 android:contentDescription="@string/onb_title"
                 android:src="@drawable/ic_onb_logo" />
-
-            <ImageView
-                android:id="@+id/ivAppIcon"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:layout_marginStart="16dp"
-                android:contentDescription="@string/app_name"
-                android:src="@mipmap/ic_launcher" />
         </LinearLayout>
 
         <!-- TextView -->
@@ -166,5 +158,13 @@
             android:layout_height="wrap_content"
             android:enabled="false"
             android:text="@string/onb_start" />
+
+        <Button
+            android:id="@+id/btnBack"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Артқа қайту"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

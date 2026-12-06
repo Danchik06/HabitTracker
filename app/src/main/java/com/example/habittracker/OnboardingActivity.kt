@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -19,6 +20,7 @@ import android.widget.ToggleButton
 import android.widget.VideoView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -36,10 +38,15 @@ class OnboardingActivity : AppCompatActivity() {
     private lateinit var btnPlayPause: Button
     private lateinit var btnSave: Button
     private lateinit var btnStart: Button
+    private lateinit var btnBack: Button
 
     private var videoPosition = 0
     private var ignoreNotificationChange = false
     private var ignoreToggleChange = false
+
+    private val openedFromHome by lazy {
+        intent.getBooleanExtra(EXTRA_FROM_HOME, false)
+    }
 
     private val prefs by lazy {
         getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -64,7 +71,7 @@ class OnboardingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Бірінші іске қосуда ғана автоматты түрде өткізіледі.
+        // Бірінші іске қосудан кейін автоматты түрде өткізіледі.
         // Мәзірден ашылса, бет әрқашан көрсетіледі.
         if (!openedFromHome && prefs.getBoolean(KEY_DONE, false)) {
             openMain()
@@ -75,8 +82,8 @@ class OnboardingActivity : AppCompatActivity() {
         videoPosition = savedInstanceState?.getInt(STATE_VIDEO_POS) ?: 0
 
         bindViews()
-        etName.setText(prefs.getString(KEY_NAME, "").orEmpty())
         applyWindowInsets()
+        restoreState()          // міндетті түрде listener-лерден БҰРЫН
         setupRadioButtons()
         setupCheckBoxes()
         setupToggle()
@@ -94,11 +101,11 @@ class OnboardingActivity : AppCompatActivity() {
         btnPlayPause = findViewById(R.id.btnPlayPause)
         btnSave = findViewById(R.id.btnSave)
         btnStart = findViewById(R.id.btnStart)
+        btnBack = findViewById(R.id.btnBack)
     }
 
-    // targetSdk 35+ кезінде edge-to-edge міндетті: мазмұн system bar астында қалмауы үшін
     private fun applyWindowInsets() {
-        val root = findViewById<android.view.View>(R.id.rootScroll)
+        val root = findViewById<View>(R.id.rootScroll)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
@@ -108,10 +115,42 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
+    // ---------- Сақталған күйді қалпына келтіру ----------
+    private fun restoreState() {
+        etName.setText(prefs.getString(KEY_NAME, "").orEmpty())
+
+        val goal = prefs.getString(KEY_GOAL, null)
+        rgGoal.check(
+            when (goal) {
+                getString(R.string.onb_goal_study) -> R.id.rbStudy
+                getString(R.string.onb_goal_sport) -> R.id.rbSport
+                else -> R.id.rbHealth
+            }
+        )
+
+        // Рұқсат қайтарып алынған болуы мүмкін, сондықтан нақты күйді тексереміз
+        cbNotifications.isChecked =
+            prefs.getBoolean(KEY_NOTIFICATIONS, false) && hasNotificationAccess()
+
+        cbTerms.isChecked = prefs.getBoolean(KEY_TERMS, false)
+        tbMorning.isChecked = prefs.getBoolean(KEY_MORNING, false)
+
+        btnStart.isEnabled = cbTerms.isChecked
+
+        if (openedFromHome) {
+            btnBack.visibility = View.VISIBLE
+            btnStart.text = "Сақтау және қайту"
+        }
+    }
+
+    private fun hasNotificationAccess(): Boolean =
+        NotificationManagerCompat.from(this).areNotificationsEnabled()
+
     // ---------- RadioGroup / RadioButton ----------
     private fun setupRadioButtons() {
         rgGoal.setOnCheckedChangeListener { _, checkedId ->
-            val radio = findViewById<RadioButton>(checkedId) ?: return@setOnCheckedChangeListener
+            val radio = findViewById<RadioButton>(checkedId)
+                ?: return@setOnCheckedChangeListener
             Toast.makeText(this, "Мақсат: ${radio.text}", Toast.LENGTH_SHORT).show()
         }
     }
@@ -206,7 +245,6 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    // 1) res/raw/intro_video.mp4 бар болса, соны алады; 2) жоқ болса, тест сілтемесі
     private fun resolveVideoUri(): Uri {
         val resId = resources.getIdentifier("intro_video", "raw", packageName)
         return if (resId != 0) {
@@ -228,11 +266,20 @@ class OnboardingActivity : AppCompatActivity() {
         btnStart.setOnClickListener {
             if (!saveProfile()) return@setOnClickListener
             prefs.edit().putBoolean(KEY_DONE, true).apply()
-            Toast.makeText(this, "Сәтті бастаймыз!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                if (openedFromHome) "Өзгерістер сақталды" else "Сәтті бастаймыз!",
+                Toast.LENGTH_SHORT
+            ).show()
             openMain()
+        }
+
+        btnBack.setOnClickListener {
+            finish()
         }
     }
 
+    /** Атын тексеріп, барлық мәнді сақтайды. */
     private fun saveProfile(): Boolean {
         val name = etName.text.toString().trim()
         if (name.isEmpty()) {
@@ -240,23 +287,28 @@ class OnboardingActivity : AppCompatActivity() {
             Toast.makeText(this, "Алдымен атыңызды жазыңыз", Toast.LENGTH_SHORT).show()
             return false
         }
-
-        val goal = findViewById<RadioButton>(rgGoal.checkedRadioButtonId)?.text?.toString().orEmpty()
-
-        prefs.edit()
-            .putString(KEY_NAME, name)
-            .putString(KEY_GOAL, goal)
-            .putBoolean(KEY_NOTIFICATIONS, cbNotifications.isChecked)
-            .putBoolean(KEY_MORNING, tbMorning.isChecked)
-            .apply()
-
+        persistDraft()
         return true
     }
 
-    // ---------- Навигация: Compose MainActivity-ге өту ----------
+    /** Тексеріссіз сақтау: бет жабылғанда да мәндер жоғалмайды. */
+    private fun persistDraft() {
+        val goal = findViewById<RadioButton>(rgGoal.checkedRadioButtonId)
+            ?.text?.toString().orEmpty()
+
+        prefs.edit()
+            .putString(KEY_NAME, etName.text.toString().trim())
+            .putString(KEY_GOAL, goal)
+            .putBoolean(KEY_NOTIFICATIONS, cbNotifications.isChecked)
+            .putBoolean(KEY_TERMS, cbTerms.isChecked)
+            .putBoolean(KEY_MORNING, tbMorning.isChecked)
+            .apply()
+    }
+
+    // ---------- Навигация ----------
     private fun openMain() {
         if (openedFromHome) {
-            // MainActivity артта тұр, қайта ашудың қажеті жоқ
+            // MainActivity артта тұр, жаңасын ашудың қажеті жоқ
             finish()
             return
         }
@@ -266,9 +318,12 @@ class OnboardingActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        if (::videoView.isInitialized && videoView.isPlaying) {
-            videoPosition = videoView.currentPosition
-            videoView.pause()
+        if (::videoView.isInitialized) {
+            if (videoView.isPlaying) {
+                videoPosition = videoView.currentPosition
+                videoView.pause()
+            }
+            persistDraft()
         }
     }
 
@@ -291,13 +346,10 @@ class OnboardingActivity : AppCompatActivity() {
         private const val KEY_NAME = "name"
         private const val KEY_GOAL = "goal"
         private const val KEY_NOTIFICATIONS = "notifications"
+        private const val KEY_TERMS = "terms"
         private const val KEY_MORNING = "morning"
         private const val STATE_VIDEO_POS = "video_pos"
         private const val TEST_VIDEO_URL =
             "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-    }
-
-    private val openedFromHome by lazy {
-        intent.getBooleanExtra(EXTRA_FROM_HOME, false)
     }
 }

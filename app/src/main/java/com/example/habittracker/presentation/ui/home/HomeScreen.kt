@@ -1,5 +1,12 @@
 package com.example.habittracker.presentation.ui.home
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -45,16 +53,13 @@ fun HomeScreen(
     onAddHabit: () -> Unit,
     onEditHabit: (Habit) -> Unit,
     onOpenAnalytics: () -> Unit,
-    // Әдепкі мән бар: бұрынғы тесттер бұзылмайды
     onOpenOnboarding: () -> Unit = {}
 ) {
-    var habitToDelete by remember {
-        mutableStateOf<Habit?>(null)
-    }
+    val context = LocalContext.current
 
-    var menuExpanded by remember {
-        mutableStateOf(false)
-    }
+    var habitToDelete by remember { mutableStateOf<Habit?>(null) }
+    var menuExpanded by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -89,6 +94,27 @@ fun HomeScreen(
                                 onClick = {
                                     menuExpanded = false
                                     onOpenOnboarding()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Еске салғыш баптаулары") },
+                                onClick = {
+                                    menuExpanded = false
+                                    openNotificationSettings(context)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Қолданбаны бөлісу") },
+                                onClick = {
+                                    menuExpanded = false
+                                    shareApp(context)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Қолданба туралы") },
+                                onClick = {
+                                    menuExpanded = false
+                                    showAbout = true
                                 }
                             )
                         }
@@ -206,5 +232,84 @@ fun HomeScreen(
                 }
             }
         )
+    }
+
+    if (showAbout) {
+        AlertDialog(
+            onDismissRequest = { showAbout = false },
+            title = {
+                Text("Қолданба туралы")
+            },
+            text = {
+                Text(
+                    "Habit Tracker\n" +
+                            "Нұсқа: ${appVersion(context)}\n\n" +
+                            "Күнделікті әдеттерді бақылауға, " +
+                            "еске салғыштар алуға және статистиканы көруге арналған қолданба."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showAbout = false }) {
+                    Text("Жабу")
+                }
+            }
+        )
+    }
+}
+
+private fun openNotificationSettings(context: Context) {
+    val intent = if (Build.VERSION.SDK_INT >= 26) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.parse("package:${context.packageName}")
+        )
+    }
+
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // Баптаулар экраны табылмаса, ештеңе істемейміз
+    }
+}
+
+private fun shareApp(context: Context) {
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(
+            Intent.EXTRA_TEXT,
+            "Мен Habit Tracker қолданбасымен әдеттерімді бақылаймын. Сен де байқап көр!"
+        )
+    }
+
+    val chooser = Intent.createChooser(sendIntent, "Бөлісу")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    try {
+        context.startActivity(chooser)
+    } catch (_: ActivityNotFoundException) {
+        // Бөлісетін қолданба жоқ
+    }
+}
+
+@Suppress("DEPRECATION")
+private fun appVersion(context: Context): String {
+    return try {
+        val packageManager = context.packageManager
+        val info = if (Build.VERSION.SDK_INT >= 33) {
+            packageManager.getPackageInfo(
+                context.packageName,
+                PackageManager.PackageInfoFlags.of(0)
+            )
+        } else {
+            packageManager.getPackageInfo(context.packageName, 0)
+        }
+        info.versionName ?: "—"
+    } catch (_: Exception) {
+        "—"
     }
 }
