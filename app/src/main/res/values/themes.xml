@@ -6,4 +6,8 @@
     </style>
 
     <style name="Theme.HabitTracker" parent="Base.Theme.HabitTracker" />
+    <style name="Theme.Onboarding" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/onb_primary</item>
+        <item name="colorOnPrimary">@color/onb_on_primary</item>
+    </style>
 </resources>

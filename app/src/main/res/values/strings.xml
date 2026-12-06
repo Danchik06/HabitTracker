@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">Habit Tracker</string>
+
+    <string name="onb_title">Habit Tracker-ге қош келдіңіз!</string>
+    <string name="onb_subtitle">Пайдалы әдеттерді бірге қалыптастырайық</string>
+    <string name="onb_name_hint">Атыңызды енгізіңіз</string>
+    <string name="onb_goal_title">Басты мақсатыңыз:</string>
+    <string name="onb_goal_health">Денсаулық</string>
+    <string name="onb_goal_study">Оқу</string>
+    <string name="onb_goal_sport">Спорт</string>
+    <string name="onb_notifications">Күнделікті еске салғыш алғым келеді</string>
+    <string name="onb_terms">Қолдану шарттарымен келісемін</string>
+    <string name="onb_toggle_on">Таңғы режим: ҚОСУЛЫ</string>
+    <string name="onb_toggle_off">Таңғы режим: ӨШІРУЛІ</string>
+    <string name="onb_video_title">Қолданба туралы бейне</string>
+    <string name="onb_video_play">Ойнату / Кідірту</string>
+    <string name="onb_save">Профильді сақтау</string>
+    <string name="onb_start">Бастау</string>
 </resources>
